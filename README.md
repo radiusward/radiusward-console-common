@@ -29,6 +29,8 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25)   # JDK 25
 ./mvnw install
 ```
 
+CI (`.github/workflows/ci.yml`) builds and tests it on every push to `main` and every pull request.
+
 Quarkus 4.0. Released versions follow semantic versioning: the console, analytics and portal name the version they
 were built against.
 
