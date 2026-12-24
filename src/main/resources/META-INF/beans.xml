@@ -1,0 +1,2 @@
+<!-- An application archive: Quarkus indexes this jar, so its beans, REST client and templates are found. -->
+<beans xmlns="https://jakarta.ee/xml/ns/jakartaee" bean-discovery-mode="annotated"/>

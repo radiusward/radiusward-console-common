@@ -1,0 +1,43 @@
+{! The console's page shell: sidebar, top bar with the operator, the page. Modules and console pages fill {#insert}.
+   htmx 4 inherits attributes only when asked: hx-boost:inherited boosts every link and form inside. !}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{#insert title}radiusward{/insert} · radiusward Admin Console</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/console.css">
+  <meta name="csrf-token" content="{inject:formToken.token}">
+  <script src="/static/bundle/app.js" defer></script>
+  {#insert head}{/insert}
+</head>
+<body hx-boost:inherited="true">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="/" aria-label="radiusward home"><svg viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M16 2 29 9.5v16L16 34 3 25.5v-16L16 2Z" stroke="currentColor" stroke-width="2"/><path d="M10 24V12h7a4 4 0 0 1 0 8h-7m7 0 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg> radiusward</a>
+      <nav aria-label="Main">
+        {#for group in inject:consoleModules.groups}
+        <div class="group">{group.name}</div>
+        {#if group_index == 0}<a href="/">{inject:consoleModules.icon('overview')}<span>Overview</span></a>{/if}
+        {#for module in group.modules}
+        <a href="{module.path}">{inject:consoleModules.icon(module.icon)}<span>{module.label}</span></a>
+        {/for}
+        {/for}
+      </nav>
+    </aside>
+    <div>
+      <header class="top">
+        <span class="spacer"></span>
+        {#if inject:consoleSession.loggedIn}
+        <a class="who" href="/account" title="My account">{inject:consoleSession.name} <span class="badge accent">{inject:consoleSession.role}</span></a>
+        <form method="post" action="/logout">{#if inject:formToken.token}<input type="hidden" name="{inject:formToken.parameterName}" value="{inject:formToken.token}">{/if}<button class="btn small" type="submit">Log out</button></form>
+        {/if}
+      </header>
+      <main class="page">
+        {#insert}{/insert}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

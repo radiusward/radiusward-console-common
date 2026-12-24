@@ -1,0 +1,682 @@
+/*
+ * Copyright 2026 The radiusward Authors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The console's look: tokens (light and dark from the system), the shell (sidebar, top bar), and the pieces pages
+ * share. No inline styles anywhere: the Content-Security-Policy forbids them.
+ */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --border: #e1e4e9;
+  --text: #1b1f24;
+  --muted: #5d6673;
+  --faint: #666f7b;          /* ≥4.5:1 on white (WCAG AA) */
+  --brand: #01696f;            /* the website's primary colour: the logo */
+  --accent: #2557d6;
+  --accent-soft: #e7eefc;
+  --ok: #1f8a4c;
+  --ok-soft: #e4f4ea;
+  --warn: #a86400;
+  --warn-soft: #fbf0dc;
+  --bad: #c2362f;
+  --bad-soft: #fbe6e4;
+  --radius: 8px;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%235d6673' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418; --surface: #181c21; --surface-2: #1f242a; --border: #2b3139;
+    --text: #e6e9ed; --muted: #a2abb6; --faint: #8c96a3;
+    --brand: #8ec6c2; --accent: #7aa2ff; --accent-soft: #1d2a47;
+    --ok: #4cc27f; --ok-soft: #173225; --warn: #e0a23c; --warn-soft: #3a2c14; --bad: #f0716a; --bad-soft: #3e1d1b;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a2abb6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --on-accent: #0b1020;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111418; --surface: #181c21; --surface-2: #1f242a; --border: #2b3139;
+  --text: #e6e9ed; --muted: #a2abb6; --faint: #8c96a3;
+  --brand: #8ec6c2; --accent: #7aa2ff; --accent-soft: #1d2a47;
+  --ok: #4cc27f; --ok-soft: #173225; --warn: #e0a23c; --warn-soft: #3a2c14; --bad: #f0716a; --bad-soft: #3e1d1b;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a2abb6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --on-accent: #0b1020;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mono { font-family: var(--mono); font-size: 13px; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.hidden { display: none; }
+/* shown only without JavaScript (app.js marks <html class="js">, which htmx never swaps) */
+.js .no-js { display: none; }
+
+/* shell */
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.shell > div { min-width: 0; }
+.side { background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; letter-spacing: -0.04em; padding: 4px 8px 16px; color: var(--text); }
+.brand:hover { text-decoration: none; }
+.brand svg { flex: none; width: 21px; height: 24px; color: var(--brand); }
+.side nav { display: flex; flex-direction: column; gap: 2px; }
+.side nav a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: var(--muted); }
+.side nav a .icon { flex: none; }
+.side nav a:hover { background: var(--surface-2); text-decoration: none; color: var(--text); }
+.side nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.side .group { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); padding: 14px 10px 4px; }
+.top { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.top .spacer { flex: 1; }
+.top .who { display: flex; align-items: center; gap: 8px; color: var(--muted); padding: 4px 8px; border-radius: 6px; }
+.top a.who:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.top form { margin: 0; }
+.page { padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 1320px; }
+.page > h1 { margin: 0; font-size: 22px; font-weight: 650; }
+.page-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.page-head h1 { margin: 0; font-size: 22px; font-weight: 650; }
+.page-head p { margin: 2px 0 0; color: var(--muted); }
+.page-head .actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* pieces */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+.card > header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.card > header h2 { margin: 0; font-size: 14px; font-weight: 650; }
+.card > header .spacer { flex: 1; }
+.card .body { padding: 16px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.badge.accent { background: var(--accent-soft); color: var(--accent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 550; cursor: pointer; }
+.btn:hover { background: var(--surface-2); text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--border)); }
+.btn.small { padding: 4px 9px; font-size: 13px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+input, select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; }
+input:not([type="checkbox"]):not([type="radio"]), select { height: 36px; }
+/* dropdowns: the console's own chevron with room around it, the same height as text fields, light and dark */
+select { appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer;
+         background-image: var(--chevron); background-repeat: no-repeat; background-position: right 11px center; background-size: 12px; }
+select:hover, input:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+select:disabled { cursor: not-allowed; opacity: .6; }
+.btn.small { height: 30px; }
+textarea { font-family: var(--mono); font-size: 13px; width: 100%; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.filters input[type="search"] { min-width: 220px; flex: 1; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg a { flex: 1 1 auto; text-align: center; padding: 6px 11px; color: var(--muted); background: var(--surface); }
+.seg a[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+/* a count in a tab: a small badge, set apart from the label */
+.seg .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--bg);
+  border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center;
+  font-variant-numeric: tabular-nums; }
+.seg a[aria-current="true"] .count { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.seg button { flex: 1 1 auto; text-align: center; padding: 6px 11px; color: var(--muted); background: var(--surface); border: 0; border-radius: 0; font: inherit; cursor: pointer; }
+.seg button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.seg button:disabled { cursor: not-allowed; opacity: .6; }
+.seg button:focus-visible, .seg a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); white-space: nowrap; }
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--surface-2); }
+tr.selected td { background: var(--accent-soft); }
+.table-foot { display: flex; align-items: center; gap: 12px; padding: 10px 16px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+.table-foot .spacer { flex: 1; }
+
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.note { font-size: 12px; color: var(--faint); }
+.split { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; }
+.split > * { min-width: 0; }
+/* no panel open: the list takes the whole width */
+.split:not(:has(> aside)) { grid-template-columns: 1fr; }
+/* filter bars with two lines: fields, then tabs on the left and the period on the right */
+.audit-filters { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+.audit-filters > .line { flex: none; }
+.audit-filters .line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.audit-filters .line input[type="search"] { flex: 1 1 240px; min-width: 200px; }
+.audit-filters .line .spacer { flex: 1; }
+.audit-filters .seg a { flex: 0 0 auto; }
+.audit-filters .period { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.audit-filters .period input[type="date"] { width: 150px; }
+.audit-filters .period input[type="datetime-local"] { width: 205px; }
+.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.account-grid > * { min-width: 0; }
+.account-grid > .wide { grid-column: 1 / -1; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.panel-section { border-top: 1px solid var(--border); }
+.panel-section h3 { font-size: 13px; margin: 0 0 8px; }
+.card label { display: flex; flex-direction: column; gap: 4px; font-weight: 550; }
+.card label > input, .card label > select { width: 100%; min-width: 0; }
+.notice { border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+.notice.ok { background: var(--ok-soft); color: var(--ok); }
+.notice.bad { background: var(--bad-soft); color: var(--bad); }
+.notice.warn { background: var(--warn-soft); color: var(--warn); }
+.secret { display: flex; gap: 8px; }
+.secret input { flex: 1; min-width: 0; font-family: var(--mono); }
+td.wrap { white-space: normal; }
+.small-text { font-size: 12px; }
+td.when { font-size: 12px; line-height: 1.35; }
+.audit-diff td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; padding: 6px 8px; }
+.audit-diff .was { background: var(--bad-soft); color: var(--bad); padding: 1px 6px; border-radius: 4px; }
+.audit-diff .now { background: var(--ok-soft); color: var(--ok); padding: 1px 6px; border-radius: 4px; }
+.close-x { margin-left: auto; color: var(--muted); padding: 2px 6px; border-radius: 4px; }
+
+/* narrow screens: the sidebar becomes a row on top, the panel goes under the list */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 12px; }
+  .side nav { flex-direction: row; flex-wrap: wrap; }
+  .side .group { display: none; }
+  .brand { padding: 4px 8px; }
+  .split, .account-grid { grid-template-columns: 1fr; }
+  .page { padding: 16px; }
+}
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+  .btn { min-height: 40px; }
+  .seg a, .seg button { padding: 9px 12px; }
+}
+
+/* Settings: label beside its controls, one column on narrow screens; a sticky bar while changes are unsaved */
+.settings-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+.settings-nav { padding: 8px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 16px; }
+.settings-nav a { padding: 8px 10px; border-radius: 6px; color: var(--muted); }
+.settings-nav a[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.settings-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.setting-row { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+.card .body > .setting-row:first-child { border-top: 0; padding-top: 4px; }
+.setting-label { font-weight: 550; }
+.setting-label .note { font-weight: 400; margin-top: 2px; }
+.setting-control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.setting-control input, .setting-control select { max-width: 100%; }
+.setting-control > .note, .setting-control > .field-problem { flex-basis: 100%; margin: 0; }
+.setting-source.fixed { color: var(--warn); }
+.field-problem { color: var(--bad); font-size: 13px; }
+.deps { border: 0; padding: 0; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deps:disabled { opacity: .55; }
+label.inline { display: inline-flex; gap: 4px; align-items: center; font-weight: 400; }
+.confirm-card { border-color: var(--warn); }
+.savebar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; align-items: center; margin-top: 16px; padding: 10px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); }
+.savebar[hidden] { display: none; }
+@media (max-width: 900px) {
+  .settings-layout { grid-template-columns: 1fr; }
+  .settings-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+  .setting-row { grid-template-columns: 1fr; gap: 6px; }
+}
+/* field widths (the CSP allows no inline styles) */
+.w-xs { width: 80px; } .w-s { width: 110px; } .w-m { width: 240px; } .w-full { width: 100%; }
+.setting-control label.inline, .card label.inline { flex-direction: row; display: inline-flex; font-weight: 400; }
+label.inline { white-space: nowrap; }
+/* a button that reads as a link: "reset to default" */
+.link-button { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.link-button:hover { color: var(--text); }
+/* Connections: the state and its detail get the room; addresses break where they must */
+.connections td.mono { word-break: break-all; }
+.connections td:last-child { width: 34%; }
+/* Virtual servers */
+.vs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.vs-rate { margin-left: 10px; }
+.vs-readonly { margin-left: 12px; font-size: 13px; }
+.vs-snippets { margin-top: 12px; }
+.vs-snippets summary { cursor: pointer; color: var(--accent); }
+.vs-snippets pre { margin: 8px 0 0; padding: 10px; background: var(--surface-2); border-radius: 8px; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+/* Virtual servers: New, Edit, Created, Delete and NAS clients. Here, not in a page's own stylesheet: htmx-boosted
+   navigation swaps the body only, so a stylesheet a page adds in its head arrives only after a reload. */
+.vs-form { display: grid; gap: 16px; max-width: 760px; }
+.vs-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.vs-form legend { font-weight: 550; margin-bottom: 6px; padding: 0; }
+.vs-form legend .note, .vs-form label > .note { font-weight: 400; }
+.vs-transports { display: grid; grid-template-columns: minmax(220px, 320px) 140px 140px; gap: 8px 12px; align-items: end; }
+.vs-transports label.port { font-size: 12px; font-weight: 400; color: var(--muted); gap: 2px; }
+.vs-transports .field-problem { grid-column: 1 / -1; }
+.vs-indent { display: grid; gap: 10px; margin-left: 24px; padding: 10px 12px; border-left: 2px solid var(--accent-soft); }
+.vs-choices { display: grid; gap: 6px; }
+.card .vs-choices label { flex-direction: row; align-items: flex-start; gap: 8px; font-weight: 400; }
+.vs-choices b { font-weight: 550; }
+.vs-info { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.vs-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.vs-attention { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
+.vs-code { display: flex; gap: 8px; align-items: flex-start; }
+.vs-code textarea { flex: 1; min-width: 0; margin: 0; background: var(--surface-2); border: 0; padding: 10px; border-radius: 8px;
+  font-family: var(--mono); font-size: 12px; resize: vertical; color: var(--text); }
+.vs-code-list { display: grid; gap: 8px; }
+.vs-ports div + div { margin-top: 2px; }
+.vs-ports form { display: inline; }
+.vs-danger { border-color: var(--bad); }
+.vs-danger ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+@media (max-width: 900px) {
+  .vs-transports { grid-template-columns: 1fr 1fr; }
+  .vs-transports > label.inline { grid-column: 1 / -1; }
+}
+/* the shared ".card label > input { width: 100% }" must not stretch checkboxes and radios */
+.vs-form input[type="checkbox"], .vs-form input[type="radio"] { width: auto; flex: none; margin: 2px 0 0; }
+.vs-form label.inline { justify-content: flex-start; align-items: center; gap: 8px; }
+.vs-form input:disabled:not([type="checkbox"]) { opacity: .55; }
+.vs-row-actions { white-space: nowrap; text-align: right; }
+.vs-section-title { font-size: 14px; font-weight: 600; margin: 4px 0 0; }
+.vs-form-page { display: grid; gap: 16px; max-width: 820px; }
+.vs-form-page > .card .vs-form { max-width: none; }
+/* Add NAS client: the form and, beside it, what to paste on the device */
+.vs-with-aside { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+.vs-with-aside > aside { position: sticky; top: 16px; }
+.vs-cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.vs-cols-2 > .wide { grid-column: 1 / -1; }
+.vs-device textarea { min-height: 320px; }
+@media (max-width: 1100px) {
+  .vs-with-aside { grid-template-columns: 1fr; }
+  .vs-with-aside > aside { position: static; }
+}
+@media (max-width: 700px) { .vs-cols-2 { grid-template-columns: 1fr; } }
+fieldset.vs-indent { border-top: 0; border-right: 0; border-bottom: 0; margin: 0 0 0 24px; min-width: 0; }
+fieldset.vs-indent:disabled { opacity: .55; }
+/* the list's status: its badges move to a line of their own on a narrow screen rather than leave the card */
+.vs-status { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.vs-summary { margin-bottom: 16px; }
+.vs-summary p, .vs-summary ul { margin: 6px 0 0; }
+.vs-summary ul { padding-left: 20px; }
+.vs-under-tabs { margin: -8px 0 12px; }
+/* a virtual server's tabs stay on one line; the request count beside them wraps instead */
+.vs-tabs-head .seg { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+.vs-tabs-head .vs-rate { flex: 1 1 120px; min-width: 0; }
+.vs-tabs-head .spacer { display: none; }
+/* a transport the servers don't run: its note on a line of its own under the name, inside the first column */
+.vs-transports label.inline { white-space: normal; flex-wrap: wrap; row-gap: 0; }
+.vs-transports .vs-off { flex-basis: 100%; padding-left: 21px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.vs-idle { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.vs-reach + .vs-reach { margin-top: 4px; }
+.vs-rules { white-space: pre-line; font-family: var(--mono); font-size: 12px; }
+.vs-indent-note { margin: -4px 0 0 24px; }
+
+/* Checkbox lines on the forms wrap inside their card; a field inside a radio group stacks as any field does */
+.vs-form label.inline { display: block; white-space: normal; min-width: 0; padding-left: 24px; text-indent: -24px; }
+.vs-form label.inline > input[type=checkbox] { margin: 0 8px 0 0; vertical-align: -2px; text-indent: 0; }
+.vs-form, .vs-form .vs-indent, .vs-form .vs-choices { min-width: 0; }
+.card .vs-choices .vs-indent label { flex-direction: column; align-items: stretch; gap: 4px; font-weight: 500; }
+.card .vs-choices .vs-indent label .note { white-space: normal; }
+.vs-transports .vs-row-note { grid-column: 1 / -1; margin: -4px 0 6px 24px; }
+.vs-terms { margin-top: 6px; max-width: 72ch; }
+/* a transport's name on its own line, its hint under it, so neither breaks mid-phrase */
+.vs-transports label.inline > .muted { display: block; text-indent: 0; font-size: 12px; }
+.vs-compare { width: 100%; border-collapse: collapse; }
+.vs-compare th, .vs-compare td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border, #e5e7eb); vertical-align: top; }
+.vs-compare th { font-weight: 550; font-size: 12px; color: var(--muted); }
+.vs-store { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; }
+.vs-store-head { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vs-store-methods { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.vs-store-methods label.inline { padding-left: 0; text-indent: 0; }
+.vs-eap { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.vs-eap label.inline { padding-left: 0; text-indent: 0; }
+/* the first submit button of a form is what Enter presses: Save, not "+ Add a store" */
+.vs-default-submit { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.vs-confirm .vs-buttons { margin-top: 4px; }
+.vs-compare tr.vs-diff td { background: var(--warn-soft, #fff7e6); }
+.vs-compare tr.vs-diff td:first-child { font-weight: 550; }
+.vs-store-check { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vs-verdict { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 15px; }
+.vs-login-result.ok { border-color: var(--ok, #1f8a4c); }
+.vs-login-result.bad { border-color: var(--bad, #c4342d); }
+.vs-login-result.warn { border-color: var(--warn, #a86400); }
+
+/* NAS clients page (the mockup's nas.html): counters, a list with one entry beside it */
+.grid { display: grid; gap: 16px; }
+.cols-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1100px) { .cols-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .cols-4 { grid-template-columns: 1fr; } }
+.kpi { padding: 14px 16px; }
+.kpi .label { color: var(--muted); font-size: 12px; }
+.kpi .value { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.kpi .delta { font-size: 12px; color: var(--muted); }
+.kpi .delta.down { color: var(--bad); }
+tr.selected td { background: var(--accent-soft); }
+.close-x { margin-left: auto; color: var(--muted); padding: 2px 6px; border-radius: 4px; }
+.close-x:hover { background: var(--surface-2); text-decoration: none; }
+.nas-split { margin-top: 16px; grid-template-columns: 1fr 420px; }
+@media (max-width: 1100px) { .nas-split { grid-template-columns: 1fr; } }
+.nas-table td .sub { font-size: 12px; }
+.vs-sub { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+.nas-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.nas-scroll { overflow-x: auto; }
+.nas-table .num .sub { white-space: nowrap; }
+@media (max-width: 1100px) { .nas-split > aside { order: -1; } } /* one column: the chosen client first, in view */
+/* the audit log: "What happened" wraps instead of being cut beside the panel; narrow, the panel comes first */
+.audit-table td:last-child { white-space: normal; min-width: 200px; }
+@media (max-width: 1100px) { .audit-split { grid-template-columns: 1fr; } .audit-split > aside { order: -1; } }
+
+/* Certificates (ADR 0076): two tables and the one opened beside them */
+.cert-split { grid-template-columns: 1fr; }
+.cert-split.cert-open { grid-template-columns: minmax(0, 1fr) 420px; }
+.cert-filters { margin-bottom: 12px; }
+.cert-sub { font-size: 12px; white-space: normal; }
+.cert-wrap { white-space: normal; }
+.cert-sha { word-break: break-all; }
+.cert-steps { margin: 0; padding-left: 20px; line-height: 1.7; }
+.cert-pre { margin: 6px 0; padding: 8px; background: var(--surface-2, var(--bg)); border-radius: 6px; font-size: 12px; white-space: pre-wrap; }
+.cert-empty { text-align: center; padding: 32px 16px; }
+.cert-empty p { max-width: 560px; margin: 6px auto 0; }
+@media (max-width: 1100px) { .cert-split.cert-open { grid-template-columns: 1fr; } }
+
+/* A part shown only for some values of a select (data-shown-when): hidden means gone, whatever its own display */
+[data-shown-when][hidden] { display: none !important; }
+
+/* A fill bar (IP pools): its width by tens, no inline style under the CSP */
+.meter { height: 6px; background: var(--surface-2); border-radius: 3px; margin-top: 4px; }
+.meter-fill { height: 6px; border-radius: 3px; background: var(--ok); }
+.meter-fill.warn { background: var(--warn); }
+.meter-fill.bad { background: var(--bad); }
+.meter-w-0 { width: 0%; }
+.meter-w-10 { width: 10%; }
+.meter-w-20 { width: 20%; }
+.meter-w-30 { width: 30%; }
+.meter-w-40 { width: 40%; }
+.meter-w-50 { width: 50%; }
+.meter-w-60 { width: 60%; }
+.meter-w-70 { width: 70%; }
+.meter-w-80 { width: 80%; }
+.meter-w-90 { width: 90%; }
+.meter-w-100 { width: 100%; }
+/* access points behind a catch-all: the row's small forms side by side */
+.ap-inline { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+.ap-inline input { width: 9em; }
+.ap-rename { display: inline-block; }
+.ap-rename > summary { list-style: none; display: inline-block; }
+.ap-rename > summary::-webkit-details-marker { display: none; }
+.ap-rename[open] { display: block; margin-bottom: 4px; }
+.ap-import > summary { cursor: pointer; color: var(--accent); }
+/* a narrow window: the detail opened beside the lists comes first, where the click that opened it can see it */
+@media (max-width: 1100px) { .cert-split.cert-open > aside { order: -1; } }
+/* "and 14 more" opened in place, not only in a tooltip */
+details.inline-more { display: inline; }
+details.inline-more > summary { display: inline; cursor: pointer; text-decoration: underline dotted; }
+details.inline-more[open] > summary { display: none; }
+
+/* an on/off setting drawn as a switch (the mockups' settings): a real checkbox, so the form posts it as before and it
+   works without scripts; role="switch" tells screen readers it is on or off */
+input[type="checkbox"].switch { appearance: none; -webkit-appearance: none; margin: 0; border: 0; cursor: pointer;
+  width: 36px; height: 20px; border-radius: 10px; background: var(--border); position: relative; vertical-align: middle;
+  padding: 0; flex: none; }
+input[type="checkbox"].switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+input[type="checkbox"].switch:checked { background: var(--accent); }
+input[type="checkbox"].switch:checked::after { left: 18px; }
+input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="checkbox"].switch:disabled { cursor: not-allowed; opacity: .55; }
+label.switch-label { display: inline-flex; align-items: center; gap: 8px; margin-right: 14px; }
+
+/* Page parts and small utilities, as classes: the console's Content-Security-Policy (style-src 'self') ignores
+   style attributes, so a page's layout lives here, never inline. */
+.card-note { margin: 0; padding: 10px 16px; border-top: 1px solid var(--border); }
+.sessions-bulk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 16px;
+  border-bottom: 1px solid var(--border); }
+.sessions-bulk-text { flex: 1 1 16em; min-width: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sessions-bulk svg { flex: none; }
+.filters .btn { height: 36px; }
+.filters input[type="search"] { min-width: 180px; }
+.u-choice-field { margin-left: 26px; }
+.u-row { display: flex; gap: 10px; }
+.u-row-center { display: flex; align-items: center; }
+.u-flex-1 { flex: 1; }
+.u-m-0 { margin: 0; }
+.u-mt-8 { margin-top: 8px; }
+.u-mt-12 { margin-top: 12px; }
+.u-mt-16 { margin-top: 16px; }
+.u-mb-8 { margin-bottom: 8px; }
+.u-mb-10 { margin-bottom: 10px; }
+.u-lead-note { margin: -4px 0 12px; }
+.u-pad-x16-b12 { padding: 0 16px 12px; }
+.u-bt { border-top: 1px solid var(--border); }
+.u-bb-0 { border-bottom: 0; }
+.u-overflow-visible { overflow: visible; }
+.u-w-3em { width: 3em; }
+.u-w-5em { width: 5em; }
+.u-w-7em { max-width: 7em; }
+.u-w-8em { max-width: 8em; }
+.u-w-12em { max-width: 12em; }
+.u-fw-400 { font-weight: 400; }
+.u-fw-550 { font-weight: 550; }
+.u-fs-12 { font-size: 12px; }
+.u-fs-14 { font-size: 14px; }
+.u-kpi-text { font-size: 18px; margin-top: 8px; }
+.u-panel-label { font-size: 12px; font-weight: 600; margin: 0 0 8px; color: var(--muted); }
+.u-preview { margin: 6px 0 0; padding: 8px; background: var(--surface-2); border-radius: 6px; font-size: 12px;
+  line-height: 1.5; }
+.u-cell { padding: 5px 8px; }
+.u-cell-wrap { white-space: normal; word-break: break-all; }
+.sessions-summary { margin-bottom: 16px; }
+.sessions-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px;
+  padding: 4px 16px 12px; }
+.sessions-summary-grid h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+.sessions-summary-grid td { padding: 4px 0; border-bottom: 1px solid var(--border); }
+.sessions-summary-grid tr:last-child td { border-bottom: 0; }
+.sessions-summary { min-width: 0; overflow: hidden; }
+.sessions-summary-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.sessions-summary-grid td:first-child { overflow-wrap: anywhere; }
+.sessions-summary header .muted + .spacer { margin-left: 8px; }
+/* Active sessions: below 1,100 px the MAC folds under the user, so the table keeps its Traffic column in view */
+.user-mac { display: none; }
+@media (max-width: 1100px) {
+  .col-mac { display: none; }
+  .user-mac { display: block; }
+}
+/* attribute values wrap where they must, not in the middle of every word */
+.u-cell-wrap { word-break: normal; overflow-wrap: anywhere; }
+.cols-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 700px) { .cols-2 { grid-template-columns: 1fr; } }
+/* an attribute's name and value side by side: both wrap, the value gets the room */
+aside .u-cell:first-child { width: 40%; white-space: normal; overflow-wrap: anywhere; }
+aside .u-cell-wrap { width: 60%; }
+/* TACACS+ commands: below 1,100 px the From and Task columns fold, so the command keeps its room */
+@media (max-width: 1100px) { .col-from, .col-task { display: none; } }
+/* Accounting: status in one line, quick filters as chips, the count above the list, a session as a timeline */
+.status-strip { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 16px;
+  border-bottom: 1px solid var(--border); }
+.chip { padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--text); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.list-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 16px;
+  border-bottom: 1px solid var(--border); font-size: 13px; }
+.timeline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 10px 16px;
+  border-bottom: 1px solid var(--border); }
+.timeline-step { padding: 2px 10px; border-radius: 6px; background: var(--surface-2); font-size: 12px; }
+.timeline-step.bad { background: color-mix(in srgb, var(--bad) 15%, var(--surface)); }
+.timeline-step.warn { background: color-mix(in srgb, var(--warn, #b7791f) 15%, var(--surface)); }
+.timeline-arrow { color: var(--muted); }
+tbody.totals td { background: var(--surface-2); border-bottom: 2px solid var(--border); }
+.cert-sub.u-nowrap, .u-nowrap { white-space: nowrap; }
+.badge.info { background: var(--accent-soft); color: var(--accent); }
+/* Login log: the reject's reason in its badge, the list kept in view when a login opens */
+.badge.badge-reason { white-space: normal; text-align: left; }
+/* where folds under who while a login is open: the result keeps its room */
+.where-under { display: none; }
+.cert-open .col-where { display: none; }
+.cert-open .where-under { display: block; }
+.login-summary { padding: 8px 16px 12px; border-bottom: 1px solid var(--border); }
+.login-summary h3 { margin-top: 4px; }
+.login-summary div > div { padding: 1px 0; overflow-wrap: anywhere; }
+.chips .chip { padding: 2px 8px; }
+/* Active sessions: where they are, in one line */
+.summary-line { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; padding: 8px 16px;
+  border-bottom: 1px solid var(--border); font-size: 13px; }
+.summary-sep { color: var(--muted); padding: 0 6px; }
+/* Change and Disconnect: a narrow form, the session beside it */
+.action-layout { display: grid; grid-template-columns: minmax(0, 640px) minmax(240px, 340px); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .action-layout { grid-template-columns: 1fr; } }
+/* Active sessions: the address under where, Ended sessions: where under the user, when room is short */
+.ip-under { display: none; }
+.cert-open .col-ip { display: none; }
+.cert-open .ip-under { display: block; }
+.place-under { display: none; }
+@media (max-width: 1100px) {
+  .col-ip { display: none; } .ip-under { display: block; }
+  .col-place { display: none; } .place-under { display: block; }
+}
+.summary-more { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.summary-more summary { display: inline; cursor: pointer; color: var(--accent); list-style: none; }
+.summary-more summary::-webkit-details-marker { display: none; }
+/* Login log: logins over time, a bar a slice */
+.strip { padding: 8px 12px 6px; margin-bottom: 12px; }
+.strip-bars { display: block; width: 100%; height: 44px; }
+.strip-bars .bar-ok { fill: var(--border); }
+.strip-bars .bar-bad { fill: var(--bad); }
+.strip-bars .bar-hit { fill: transparent; }
+.strip-bars a:hover .bar-ok { fill: var(--muted); }
+.strip-axis { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-top: 4px; }
+.trace-fold > summary { list-style: none; display: inline-flex; }
+.trace-fold > summary::-webkit-details-marker { display: none; }
+/* The session and login lists: names, places and reasons wrap (an SSID such as Conference-5G-Building-North included)
+   rather than widen the table past its card; times, numbers and what is marked u-nowrap (a MAC, a start) stay on a line */
+table.list-wraps td { white-space: normal; overflow-wrap: anywhere; }
+table.list-wraps td:first-child.mono, table.list-wraps td.num, table.list-wraps .u-nowrap { white-space: nowrap; overflow-wrap: normal; }
+table.list-wraps td:first-child.mono a { white-space: nowrap; }
+/* Login log: the status and the logins over time in one card */
+.status-card { padding: 8px 12px; margin-bottom: 12px; }
+.status-card .status-strip { margin: 0; padding: 0; border: 0; background: none; }
+.status-bars { margin-top: 6px; }
+.status-bars .strip-bars { height: 30px; }
+.strip-marks { display: flex; font-size: 11px; color: var(--muted); height: 14px; }
+.strip-marks > span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: visible; }
+.strip-label { font-size: 12px; min-height: 16px; }
+.cert-open .filters input[type=search] { width: 11em; }
+/* Accounting: the tabs on the title line, not a card of their own */
+.page-head > div:has(> .head-tabs) { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+.page-head .head-tabs { margin: 0; }
+/* Virtual server: the summary line and tabs under the header; a short "?" for the long explanations */
+.vs-summary { margin: 0 0 10px; }
+.seg.vs-tabs { margin: 0 0 14px; flex-wrap: wrap; }
+.hint { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%;
+  border: 1px solid var(--border); color: var(--muted); font-size: 11px; cursor: help; vertical-align: 1px; }
+details.vs-how > summary { padding: 12px 16px; cursor: pointer; font-weight: 600; }
+/* the NAS clients tab: transports, vendor and kept-in fold under the name below 1300 px */
+.nas-under { display: none; }
+@media (max-width: 1300px) { .vs-nas .col-fold { display: none; } .vs-nas .nas-under { display: block; } }
+/* the access points and dropped senders: their actions wrap within the row instead of widening it */
+.ap-list td.vs-row-actions { white-space: normal; }
+.ap-list .ap-inline { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.ap-list .ap-inline input { width: 120px; }
+.u-p-0 { padding: 0; }
+/* General: a server with many transports folds what to set on the device for each */
+details.vs-device > summary { cursor: pointer; color: var(--accent); }
+details.vs-device[open] > summary { margin-bottom: 4px; }
+/* Usage counters: one row per counter, its fields side by side where there is room */
+.limits-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--border); }
+.limits-row .limits-query { grid-column: 1 / -1; }
+.limits-row .limits-query > summary { cursor: pointer; color: var(--accent); }
+.limits-row textarea { width: 100%; font-family: var(--mono, monospace); }
+/* Delete a virtual server: a narrow card, as Disconnect; its label on one line */
+.narrow-card { max-width: 640px; }
+.narrow-card label > span { display: block; }
+/* New and Edit virtual server: the sections beside the form, the save bar always in view */
+.form-sections { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: start; }
+.section-nav { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 2px; }
+.section-nav a { padding: 6px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+.section-nav a:hover, .section-nav a[aria-current="true"] { background: var(--accent-soft); color: var(--accent); }
+.section-anchor { display: block; }
+.vs-form fieldset[id], .section-anchor { scroll-margin-top: 16px; }
+.save-bar { position: sticky; bottom: 0; z-index: 2; background: var(--surface); margin: 0 -16px -16px; padding: 12px 16px;
+  border-top: 1px solid var(--border); }
+@media (max-width: 1100px) { .form-sections { grid-template-columns: 1fr; } .section-nav { display: none; } }
+/* the card scrolls sideways (overflow-x), which would hold a sticky bar inside it: this card does not need to */
+.form-sections > .card { overflow: visible; }
+/* the panel beside the form: what saving gives, as the General tab would show it */
+.form-sections { grid-template-columns: 170px minmax(0, 1fr) 300px; }
+.vs-preview { position: sticky; top: 16px; }
+.vs-preview .vs-rules { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-size: 12px; }
+.vs-preview dl.facts { grid-template-columns: 1fr; }
+.vs-preview-notes { margin: 8px 0; padding-left: 18px; font-size: 13px; }
+.vs-preview-notes.bad { color: var(--bad, #b42318); }
+@media (max-width: 1300px) { .form-sections { grid-template-columns: minmax(0, 1fr) 280px; } .section-nav { display: none; } }
+@media (max-width: 1100px) { .form-sections { grid-template-columns: 1fr; } .vs-preview { position: static; } }
+/* Who may log in: no panel beside it; what saving changes sits in the save bar, always in view */
+.form-sections.no-panel { grid-template-columns: 170px minmax(0, 1fr); }
+.auth-changes { max-height: 30vh; overflow-y: auto; margin-bottom: 8px; font-size: 13px; }
+.auth-changes ul { margin: 4px 0 0; padding-left: 0; list-style: none; }
+.auth-changes li { padding: 2px 0; }
+.save-bar .vs-buttons { margin: 0; }
+/* narrow screens: the sections a row of chips under the title, kept in view; the panel a line in the save bar */
+.vs-preview-strip { display: none; margin-bottom: 8px; font-size: 13px; }
+.vs-preview-strip > summary { cursor: pointer; }
+.vs-preview-strip [data-preview-copy] { max-height: 40vh; overflow-y: auto; padding-top: 6px; }
+@media (max-width: 1300px) {
+  .form-sections.no-panel { grid-template-columns: minmax(0, 1fr); }
+  .form-sections .section-nav { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1;
+    position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 6px 0; }
+  .form-sections .section-nav a { border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+}
+@media (max-width: 1100px) {
+  .form-sections .vs-preview { display: none; }
+  .vs-preview-strip { display: block; }
+}
+/* Add and Edit NAS client: the save bar and "On the device" stay in view while the cards scroll */
+.save-bar.nas-save-bar { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); }
+@media (min-width: 1101px) { .vs-with-aside > .vs-device { max-height: calc(100vh - 32px); overflow-y: auto; } }
+/* Add NAS client on a narrow screen: "On the device" a line in the save bar, as New's panel, not at the page's end */
+@media (max-width: 1100px) { .vs-with-aside > .vs-device { display: none; } }
+/* Audit log: a line per day, the count and paging above the list */
+.audit-table tr.day-row td { background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 600; padding: 4px 12px; }
+.table-head-line { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+/* a virtual server's tabs: a count, and whose authentication settings */
+.vs-tabs .tab-count { color: var(--muted); font-size: 12px; }
+.vs-tabs .tab-mark { color: var(--muted); font-size: 12px; }
+.vs-tabs .badge { font-size: 11px; padding: 0 6px; }
+/* the virtual servers list: "Last changed" folds under the name on a narrow screen */
+.changed-under { display: none; }
+@media (max-width: 1100px) { .col-changed { display: none; } .changed-under { display: block; } }
+/* NAS clients: the other filters folded, under the chips */
+details.more-filters { display: inline-block; }
+details.more-filters[open] { display: block; flex-basis: 100%; }
+details.more-filters select { margin: 4px 4px 0 0; }
+details.more-filters > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+details.more-filters[open] > summary { margin-right: 4px; }
+/* chips inside a filter bar: no line of their own above or below */
+.filters .chips { padding: 0; border: 0; }
+/* a NAS client with no RADIUS transport ticked (TACACS+ only): its RADIUS settings out of the way, kept as they are */
+.vs-form-page:not(:has(input[name=udp]:checked, input[name=radsec]:checked, input[name=dtls]:checked, input[name=tcp]:checked)) .nas-radius-only { display: none; }
+/* a NAS client's Edit and Delete on one line */
+.vs-nas:not(.ap-list) td.vs-row-actions { white-space: nowrap; }
+/* the password step: the sentence, then each field on a line of its own */
+.vs-confirm > label { display: block; margin-top: 6px; }
+.vs-confirm > label .field-problem { display: block; }
+.vs-confirm > label > input { display: block; margin-top: 4px; }
+/* Certificates: the form before "What was read" on a narrow screen; Renew's comparison */
+@media (max-width: 1100px) { .cert-form-split > aside { order: 1; } }
+.cert-compare { margin: 4px 0 0; padding-left: 0; list-style: none; }
+.cert-compare li { padding: 2px 0; }
+/* Certificates with a panel open on a mid-size screen: "Used by" folds under the name, Expires keeps its room */
+.usedby-under { display: none; }
+@media (max-width: 1400px) { .cert-open .cert-usedby { display: none; } .cert-open .usedby-under { display: block; } }
+/* the add and renew form before "What was read" on a narrow screen: stronger than the panel's order rule */
+@media (max-width: 1100px) { .cert-split.cert-open.cert-form-split > aside { order: 1; } }
+/* Realms and pools: a home server's group and transport fold under it on a mid-size screen or with a panel open;
+   with a panel open, the counts since start and what a pool does when empty fold under their row's first cell */
+.home-under, .fold-under { display: none; }
+.cert-open .home-col, .cert-open .fold-col { display: none; }
+.cert-open .home-under, .cert-open .fold-under { display: block; }
+@media (max-width: 1400px) { .home-col { display: none; } .home-under { display: block; } }
+/* TACACS+: links to the page's sections, and a check shown as the path from user to decision */
+.u-section-nav { margin: 0 0 12px; }
+.check-path { margin: 8px 0 0; padding-left: 20px; }
+.check-path li { padding: 2px 0; }
