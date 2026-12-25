@@ -680,3 +680,7 @@ details.more-filters[open] > summary { margin-right: 4px; }
 .u-section-nav { margin: 0 0 12px; }
 .check-path { margin: 8px 0 0; padding-left: 20px; }
 .check-path li { padding: 2px 0; }
+/* a form around a card's sections without a box of its own: the card's header and bodies stay its children */
+.u-contents { display: contents; }
+/* a short example of a file's text: columns and a row */
+.u-code { margin: 0; padding: 8px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
