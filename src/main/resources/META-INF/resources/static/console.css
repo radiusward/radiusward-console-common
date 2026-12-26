@@ -684,3 +684,20 @@ details.more-filters[open] > summary { margin-right: 4px; }
 .u-contents { display: contents; }
 /* a short example of a file's text: columns and a row */
 .u-code { margin: 0; padding: 8px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Traces: how far a login got, one line a step, and its rounds folded */
+.trace-path { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.trace-path li { display: grid; grid-template-columns: 16px 104px minmax(0, 1fr); gap: 8px; padding: 6px 8px; border-radius: 6px; }
+.trace-path li > span:last-child { overflow-wrap: anywhere; }
+.trace-path .mark { font-weight: 700; color: var(--ok); }
+.trace-path .bad { background: var(--bad-soft); font-weight: 600; }
+.trace-path .bad .mark { color: var(--bad); }
+.trace-path .off, .trace-path .off .mark { color: var(--muted); }
+.trace-round { border-top: 1px solid var(--border); }
+.trace-round > summary { cursor: pointer; padding: 10px 16px; overflow-wrap: anywhere; }
+.trace-round td:first-child { width: 120px; }
+.trace-main { display: grid; gap: 16px; min-width: 0; }
+.split.trace-form { grid-template-columns: minmax(0, 1fr) 340px; }
+@media (max-width: 1100px) { .split.trace-form { grid-template-columns: minmax(0, 1fr); } }
+.trace-side > :first-child, .login-panel .body > p:first-child { margin-top: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+table.list-wraps td .btn { white-space: nowrap; overflow-wrap: normal; }

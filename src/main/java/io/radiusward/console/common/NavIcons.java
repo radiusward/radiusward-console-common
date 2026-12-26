@@ -22,6 +22,8 @@ public final class NavIcons {
             Map.entry("overview", "<path fill=\"currentColor\" d=\"M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z\"/>"),
             Map.entry("sessions", "<path d=\"M4 6h16M4 12h16M4 18h10\"" + S + R + "/>"),
             Map.entry("logins", "<path d=\"M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5\"" + S + R + J + "/>"),
+            Map.entry("traces", "<circle cx=\"5\" cy=\"5\" r=\"2.2\"" + S + "/><circle cx=\"19\" cy=\"19\" r=\"2.2\"" + S
+                    + "/><path d=\"M7.5 5H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h7.5\"" + S + R + "/>"),
             Map.entry("accounting", "<path d=\"M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z\"" + S + J + "/>"),
             Map.entry("analytics", "<path d=\"M4 20V10m6 10V4m6 16v-7m4 7H2\"" + S + R + "/>"),
             Map.entry("portal", "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2.5\"" + S + "/><path d=\"M9 18h6\"" + S + R + "/>"),
