@@ -246,6 +246,8 @@ label.inline { white-space: nowrap; }
 /* Virtual servers: New, Edit, Created, Delete and NAS clients. Here, not in a page's own stylesheet: htmx-boosted
    navigation swaps the body only, so a stylesheet a page adds in its head arrives only after a reload. */
 .vs-form { display: grid; gap: 16px; max-width: 760px; }
+.vs-form.wide { max-width: none; }
+.vs-form.wide > label { max-width: 760px; }
 .vs-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
 .vs-form legend { font-weight: 550; margin-bottom: 6px; padding: 0; }
 .vs-form legend .note, .vs-form label > .note { font-weight: 400; }
@@ -714,7 +716,7 @@ table.list-wraps td .btn { white-space: nowrap; overflow-wrap: normal; }
 .asked-by .linkish { color: var(--accent); text-decoration: underline dotted; }
 .asked-by > div { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-top: 6px; }
 .test-on { position: relative; }
-.test-on > div { display: grid; gap: 4px; margin-top: 4px; padding: 8px 12px; max-height: 260px; overflow-y: auto;
+.test-on > div { display: grid; gap: 4px; margin-top: 4px; padding: 8px 12px; max-height: 60vh; overflow-y: auto;
   background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .page-head .test-on > div { position: absolute; right: 0; z-index: 6; width: max-content; max-width: 320px; box-shadow: 0 4px 16px rgba(0, 0, 0, .12); }
 .gets { list-style: none; margin: 0 0 12px; padding: 0; }
@@ -728,3 +730,30 @@ aside .body > h3:first-child { margin-top: 0; }
 .user-panel p { margin: 0 0 4px; }
 .user-panel .gets { margin-bottom: 4px; }
 .user-panel .gets li { padding: 1px 0; }
+/* a panel being edited: its save bar and what changes stay in view */
+.edit-open > aside { overflow: visible; }
+.edit-open > aside .save-bar { margin: 0; border-radius: 0 0 var(--radius) var(--radius); }
+/* Add user on a narrow screen: what you will get is a line in the save bar, not at the page's end */
+@media (max-width: 1100px) { .add-user > aside { display: none; } }
+/* a store with nothing to open on this tab */
+.chip.muted { color: var(--muted); border-style: dashed; }
+
+/* Users: several selected, sorted columns, the reason of a value, a test login in the panel */
+.picked-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 16px; background: var(--accent-soft); color: var(--accent); }
+.picked-bar[hidden] { display: none; }
+.picked-bar .spacer { flex: 1; }
+th.pick, td.pick { width: 32px; padding-right: 0; }
+th.pick input, td.pick input { margin: 0; vertical-align: middle; }
+th a.sort { color: inherit; white-space: nowrap; }
+th[aria-sort] a.sort { color: var(--accent); }
+.why { display: inline; }
+.why > summary { display: inline; cursor: pointer; list-style: none; font-size: 12px; color: var(--accent); text-decoration: underline dotted; }
+.why > summary::-webkit-details-marker { display: none; }
+.why > p { margin: 4px 0 6px; padding-left: 10px; border-left: 2px solid var(--border); font-size: 12px; color: var(--muted); }
+.test-here { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
+.test-here select, .test-here input[type=password] { flex: 1 1 120px; min-width: 0; }
+.date-picks { margin-top: -8px; }
+.apart { display: inline-flex; gap: 8px; margin-left: auto; }
+.u-basis-full { flex-basis: 100%; }
+td > .chip { display: inline-block; white-space: nowrap; }
+.list-section { margin: 0; padding: 12px 16px 8px; font-size: 14px; }
