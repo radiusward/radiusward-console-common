@@ -741,6 +741,9 @@ aside .body > h3:first-child { margin-top: 0; }
 /* Users: several selected, sorted columns, the reason of a value, a test login in the panel */
 .picked-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 16px; background: var(--accent-soft); color: var(--accent); }
 .picked-bar[hidden] { display: none; }
+/* in reach however far down the list the last was ticked; the card scrolling sideways would hold it, its table does so itself */
+.picked-bar { position: sticky; top: 0; z-index: 2; }
+.card:has(> form > .picked-bar:not([hidden])) { overflow: visible; }
 .picked-bar .spacer { flex: 1; }
 th.pick, td.pick { width: 32px; padding-right: 0; }
 th.pick input, td.pick input { margin: 0; vertical-align: middle; }
