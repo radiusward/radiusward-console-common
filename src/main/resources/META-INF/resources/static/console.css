@@ -744,6 +744,8 @@ aside .body > h3:first-child { margin-top: 0; }
 /* in reach however far down the list the last was ticked; the card scrolling sideways would hold it, its table does so itself */
 .picked-bar { position: sticky; top: 0; z-index: 2; }
 .card:has(> form > .picked-bar:not([hidden])) { overflow: visible; }
+/* each bar goes with its own list: two of them in one card (Devices) would cover each other */
+form[data-picks].u-contents { display: block; }
 .picked-bar .spacer { flex: 1; }
 th.pick, td.pick { width: 32px; padding-right: 0; }
 th.pick input, td.pick input { margin: 0; vertical-align: middle; }
