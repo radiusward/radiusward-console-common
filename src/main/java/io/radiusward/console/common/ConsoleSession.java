@@ -14,8 +14,12 @@ import jakarta.inject.Named;
 @Named("consoleSession")
 public class ConsoleSession {
 
+    private final SecurityIdentity identity;
+
     @Inject
-    SecurityIdentity identity;
+    ConsoleSession(SecurityIdentity identity) {
+        this.identity = identity;
+    }
 
     public boolean loggedIn() {
         return !identity.isAnonymous();

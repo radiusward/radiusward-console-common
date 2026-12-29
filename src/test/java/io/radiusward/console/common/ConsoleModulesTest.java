@@ -120,6 +120,12 @@ class ConsoleModulesTest {
     }
 
     @Test
+    void anIdOfAnyLengthIsChecked() {
+        String id = "a" + "-b".repeat(100_000) + "-"; // a pattern that goes back over its input runs out of stack here
+        assertTrue(refusal(module(id, "/maps", true)).contains("must be lower-case letters"));
+    }
+
+    @Test
     void twoModulesInOnePlaceStopTheStart() {
         String sameId = refusal(module("maps", "/maps", true), module("maps", "/plans", true));
         assertTrue(sameId.startsWith("two console modules named maps: "), sameId);

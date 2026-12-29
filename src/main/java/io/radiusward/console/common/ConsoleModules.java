@@ -32,7 +32,7 @@ public class ConsoleModules {
 
     static final String PREFIX = "console.modules.";
     static final String SUFFIX = ".enabled";
-    private static final Pattern ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+    private static final Pattern ID = Pattern.compile("[a-z0-9]++(?:-[a-z0-9]++)*+");
 
     private final List<ConsoleModule> enabled = new ArrayList<>();
     private final List<ConsoleModule> disabled = new ArrayList<>();
