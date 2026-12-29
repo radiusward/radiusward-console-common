@@ -19,8 +19,12 @@ import jakarta.inject.Named;
 @Named("formToken")
 public class FormToken {
 
+    private final FormTokenSource source;
+
     @Inject
-    FormTokenSource source;
+    FormToken(FormTokenSource source) {
+        this.source = source;
+    }
 
     /** The form field's name; empty without CSRF protection. */
     public String parameterName() {

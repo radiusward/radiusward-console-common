@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/radiusward/radiusward-console-common/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/radiusward/radiusward-console-common/security/code-scanning)
-[![Line coverage, at least](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fradiusward%2Fradiusward-console-common%2Fmain%2Fpom.xml&query=number%28%2F%2F%2A%5Blocal-name%28%29%3D%27coverage.lines%27%5D%29%2A100&label=line%20coverage&prefix=%E2%89%A5%20&suffix=%20%25&color=brightgreen)](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=radiusward_radiusward-console-common&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=radiusward_radiusward-console-common)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=radiusward_radiusward-console-common&metric=coverage)](https://sonarcloud.io/component_measures?id=radiusward_radiusward-console-common&metric=coverage)
+[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=radiusward_radiusward-console-common&metric=sqale_rating)](https://sonarcloud.io/project/overview?id=radiusward_radiusward-console-common)
 [![Java](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fradiusward%2Fradiusward-console-common%2Fmain%2Fpom.xml&query=%2F%2F%2A%5Blocal-name%28%29%3D%27maven.compiler.release%27%5D&label=Java&color=blue)](pom.xml)
 [![Quarkus](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fradiusward%2Fradiusward-console-common%2Fmain%2Fpom.xml&query=%2F%2F%2A%5Blocal-name%28%29%3D%27quarkus.platform.version%27%5D&label=Quarkus&color=blue)](pom.xml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -169,7 +171,9 @@ It is built with Quarkus 4.0. The tests need no Docker and no database.
 
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request. It fails when the tests cover less
 than `coverage.lines` or `coverage.branches` in `pom.xml`: raise these when the tests cover more, never lower them.
-CodeQL looks for security problems, and SonarQube Cloud analyses the code when the repository has a `SONAR_TOKEN`.
+CodeQL looks for security problems, and
+SonarQube Cloud ([dashboard](https://sonarcloud.io/project/overview?id=radiusward_radiusward-console-common))
+analyses the code with the tests' coverage, except in pull requests from forks and from Dependabot.
 Dependabot proposes updates weekly; Quarkus comes by itself, since the console has to move to the new version too.
 
 For a change across this library and the console, use the same branch name in both repositories: the console's CI then
