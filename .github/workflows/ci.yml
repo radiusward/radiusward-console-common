@@ -38,3 +38,45 @@ jobs:
           awk -F, 'NR > 1 { bm += $6; bc += $7; lm += $8; lc += $9 }
             END { printf "Tests cover **%.1f %%** of lines and **%.1f %%** of branches.\n", 100 * lc / (lc + lm), 100 * bc / (bc + bm) }' \
             target/jacoco-report/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the test results for the published report
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: target/surefire-reports/TEST-*.xml
+          retention-days: 7
+
+  # The published test report, from main only: also after a failed test, so the report and its badge show it
+  report:
+    name: publish the test report
+    needs: verify
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # deploy-pages
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-results
+          path: results
+      - name: Generate the report and the badge
+        env:
+          SITE_URL: https://radiusward.github.io/radiusward-console-common
+          REPORT_COMMIT: ${{ github.sha }}
+          REPORT_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: scripts/test-report.sh results site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
