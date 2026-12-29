@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/radiusward/radiusward-console-common/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/radiusward/radiusward-console-common/security/code-scanning)
+[![Tests](https://img.shields.io/endpoint?url=https://radiusward.github.io/radiusward-console-common/badge.json)](https://radiusward.github.io/radiusward-console-common/)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=radiusward_radiusward-console-common&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=radiusward_radiusward-console-common)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=radiusward_radiusward-console-common&metric=coverage)](https://sonarcloud.io/component_measures?id=radiusward_radiusward-console-common&metric=coverage)
 [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=radiusward_radiusward-console-common&metric=sqale_rating)](https://sonarcloud.io/project/overview?id=radiusward_radiusward-console-common)
@@ -170,7 +171,9 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25)   # JDK 25 (this line: macOS)
 It is built with Quarkus 4.0. The tests need no Docker and no database.
 
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request, with CodeQL and SonarQube Cloud
-([dashboard](https://sonarcloud.io/project/overview?id=radiusward_radiusward-console-common)) beside it.
+([dashboard](https://sonarcloud.io/project/overview?id=radiusward_radiusward-console-common)) beside it. After each
+merge it publishes the [test report](https://radiusward.github.io/radiusward-console-common/) with the history of the
+last 30 runs; `scripts/test-report.sh` builds the same report locally.
 
 ## Contributing
 
