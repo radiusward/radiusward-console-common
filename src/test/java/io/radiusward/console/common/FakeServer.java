@@ -6,9 +6,8 @@ package io.radiusward.console.common;
 
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
-import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
 
 /** Stands in for a radiusward server's management port. */
@@ -16,17 +15,18 @@ import jakarta.ws.rs.core.Response;
 public class FakeServer {
 
     @GET
-    @Path("/health")
-    public Response health() {
-        return Response.ok("{\"status\":\"UP\"}").build();
+    @Path("/virtual-servers")
+    public Response virtualServers(@HeaderParam("Authorization") String auth) {
+        return answer(auth, "{\"virtualServers\":[\"default\",\"guests\"]}");
     }
 
-    @POST
-    @Path("/coa/disconnect")
-    public Response disconnect(@QueryParam("user") String user, @HeaderParam("Authorization") String auth) {
-        if (!"Bearer test-token-of-16-characters".equals(auth)) {
-            return Response.status(401).build();
-        }
-        return Response.ok("{\"user\":\"" + user + "\",\"sent\":1}").build();
+    @GET
+    @Path("/virtual-servers/{name}")
+    public Response virtualServer(@PathParam("name") String name, @HeaderParam("Authorization") String auth) {
+        return name.equals("guests") ? answer(auth, "{\"name\":\"guests\"}") : Response.status(404).build();
+    }
+
+    private static Response answer(String auth, String json) {
+        return "Bearer test-token-of-16-characters".equals(auth) ? Response.ok(json).build() : Response.status(401).build();
     }
 }
