@@ -1,5 +1,12 @@
 # radiusward-console-common
 
+[![CI](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/radiusward/radiusward-console-common/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/radiusward/radiusward-console-common/security/code-scanning)
+[![Line coverage, at least](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fradiusward%2Fradiusward-console-common%2Fmain%2Fpom.xml&query=number%28%2F%2F%2A%5Blocal-name%28%29%3D%27coverage.lines%27%5D%29%2A100&label=line%20coverage&prefix=%E2%89%A5%20&suffix=%20%25&color=brightgreen)](https://github.com/radiusward/radiusward-console-common/actions/workflows/ci.yml)
+[![Java](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fradiusward%2Fradiusward-console-common%2Fmain%2Fpom.xml&query=%2F%2F%2A%5Blocal-name%28%29%3D%27maven.compiler.release%27%5D&label=Java&color=blue)](pom.xml)
+[![Quarkus](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fradiusward%2Fradiusward-console-common%2Fmain%2Fpom.xml&query=%2F%2F%2A%5Blocal-name%28%29%3D%27quarkus.platform.version%27%5D&label=Quarkus&color=blue)](pom.xml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 What the [radiusward](https://github.com/radiusward/radiusward-server) Admin Console and its modules share: the page
 layout and its styles, the navigation, the roles, and a client for the servers' virtual servers. It is a library for
 Quarkus applications, not an application: [radiusward-console](https://github.com/radiusward/radiusward-console) and
@@ -162,6 +169,7 @@ It is built with Quarkus 4.0. The tests need no Docker and no database.
 
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request. It fails when the tests cover less
 than `coverage.lines` or `coverage.branches` in `pom.xml`: raise these when the tests cover more, never lower them.
+CodeQL looks for security problems, and SonarQube Cloud analyses the code when the repository has a `SONAR_TOKEN`.
 Dependabot proposes updates weekly; Quarkus comes by itself, since the console has to move to the new version too.
 
 For a change across this library and the console, use the same branch name in both repositories: the console's CI then

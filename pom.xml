@@ -26,6 +26,11 @@
         <!-- the least the tests must cover with -Pcoverage: raise it when they cover more, never lower it -->
         <coverage.lines>0.98</coverage.lines>
         <coverage.branches>0.94</coverage.branches>
+        <sonar-plugin.version>5.9.0.7382</sonar-plugin.version>
+        <sonar.organization>radiusward</sonar.organization>
+        <sonar.projectKey>radiusward_radiusward-console-common</sonar.projectKey>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/jacoco-report/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
     <dependencyManagement>
@@ -71,6 +76,16 @@
     </dependencies>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <!-- CI's analysis on SonarQube Cloud: sonar:sonar -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
