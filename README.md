@@ -175,6 +175,7 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull requ
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to try a change in the console, which rules it follows and how to send it.
+Report security problems privately: [SECURITY.md](SECURITY.md).
 
 ## License
 

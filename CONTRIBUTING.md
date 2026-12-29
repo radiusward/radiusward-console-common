@@ -17,9 +17,8 @@ This library holds only what the [console](https://github.com/radiusward/radiusw
 For a bug, open an issue with what you did, what you expected and what happened; for a page, add the browser and the
 width of its window. Before a larger change, open an issue first, so nobody works in vain.
 
-**Security problems:** please do not open a public issue. Report them privately, as the server's
-[security policy](https://github.com/radiusward/radiusward-server/blob/main/SECURITY.md) describes, and name this
-repository in the report.
+**Security problems:** please do not open a public issue. Report them privately, as the
+[security policy](SECURITY.md) describes.
 
 ## Set up
 
