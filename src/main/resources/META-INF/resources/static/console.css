@@ -762,3 +762,51 @@ th[aria-sort] a.sort { color: var(--accent); }
 .u-basis-full { flex-basis: 100%; }
 td > .chip { display: inline-block; white-space: nowrap; }
 .list-section { margin: 0; padding: 12px 16px 8px; font-size: 14px; }
+
+/* The Overview: what needs attention beside how each part fares, then figures and tables. */
+.ov-main { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+.ov-main > * { min-width: 0; }
+@media (max-width: 900px) { .ov-main { grid-template-columns: 1fr; } }
+.ov-list { padding-top: 0; }
+.ov-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ov-item:last-child { border-bottom: 0; }
+.ov-item > .btn { flex: none; }
+.ov-sign { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.ov-sign-bad { background: var(--bad); color: var(--surface); }
+.ov-sign-warn { background: var(--warn-soft); color: var(--warn); }
+.ov-sign-info { background: var(--accent-soft); color: var(--accent); }
+.ov-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ov-title { font-weight: 600; }
+.ov-detail { font-size: 13px; }
+.ov-more > summary, .ov-how > summary { cursor: pointer; color: var(--accent); }
+.ov-more > summary { padding: 10px 0; }
+.ov-how { margin-top: 4px; font-size: 13px; }
+.ov-how textarea { display: block; width: 100%; margin: 6px 0; font-size: 12px; resize: vertical; }
+.ov-ask { margin: 0; padding-top: 10px; border-top: 1px solid var(--border); }
+.ov-fine { margin: 12px 0 0; }
+.ov-bad, a.ov-bad { color: var(--bad); }
+.ov-traces { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.ov-bar { width: 30%; }
+.ov-track { height: 10px; }
+.ov-fill { height: 10px; border-radius: 3px; background: var(--accent); }
+.ov-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ov-part { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text); font-size: 13px; text-decoration: none; }
+.ov-part:hover { border-color: var(--muted); }
+.ov-part b { font-weight: 600; }
+.ov-part .dot { color: var(--ok); background: currentColor; }
+.ov-part-warn { background: var(--warn-soft); }
+.ov-part-warn .dot, .ov-part-warn b { color: var(--warn); }
+.ov-part-bad { background: var(--bad-soft); }
+.ov-part-bad .dot, .ov-part-bad b { color: var(--bad); }
+.ov-part-info .dot { color: var(--accent); }
+.ov .kpi .value a { color: inherit; }
+.ov .kpi .value.ov-measuring { font-size: 18px; font-weight: 500; color: var(--muted); }
+.ov-chart .strip-bars { height: 110px; }
+.ov-chart .strip-bars .bar-ok { fill: var(--accent); }
+.ov-legend { margin: 0; font-size: 12px; color: var(--muted); }
+.ov-key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 5px 0 0; }
+.ov-key-ok { background: var(--accent); }
+.ov-key-bad { background: var(--bad); margin-left: 8px; }
+.ov-servers td:first-child { overflow-wrap: break-word; word-break: normal; min-width: 8em; }
+.ov .card > header h2, .ov .card > header > a, .ov .card > header .note { white-space: nowrap; }
