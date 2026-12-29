@@ -169,15 +169,12 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 25)   # JDK 25 (this line: macOS)
 
 It is built with Quarkus 4.0. The tests need no Docker and no database.
 
-CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request. It fails when the tests cover less
-than `coverage.lines` or `coverage.branches` in `pom.xml`: raise these when the tests cover more, never lower them.
-CodeQL looks for security problems, and
-SonarQube Cloud ([dashboard](https://sonarcloud.io/project/overview?id=radiusward_radiusward-console-common))
-analyses the code with the tests' coverage, except in pull requests from forks and from Dependabot.
-Dependabot proposes updates weekly; Quarkus comes by itself, since the console has to move to the new version too.
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request, with CodeQL and SonarQube Cloud
+([dashboard](https://sonarcloud.io/project/overview?id=radiusward_radiusward-console-common)) beside it.
 
-For a change across this library and the console, use the same branch name in both repositories: the console's CI then
-builds with the library's branch. Merge the library's pull request first.
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to try a change in the console, which rules it follows and how to send it.
 
 ## License
 
