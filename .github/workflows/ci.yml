@@ -17,13 +17,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Sonar needs the history to tell new code from old
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "25"
           cache: maven
       - name: Build and test, with coverage
-        run: ./mvnw -B -Pcoverage verify
+        env:
+          # SonarQube Cloud analysis when the token is there (not for pull requests from forks or Dependabot)
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then SONAR=sonar:sonar; else SONAR=; fi
+          ./mvnw -B -Pcoverage verify $SONAR
       - name: Coverage in the run's summary
         if: ${{ !cancelled() }}
         run: |
