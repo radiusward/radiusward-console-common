@@ -5,6 +5,7 @@
 package io.radiusward.console.common;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.Optional;
 
 /** Modules of the tests: one for viewers, one for admins, one switched off in application.properties. */
 final class TestModules {
@@ -39,5 +40,21 @@ final class TestModules {
         public String path() { return "/billing"; }
         public String role() { return Roles.VIEWER; }
         public int order() { return 10; }
+    }
+
+    /** Switched off in the settings, not in the configuration. */
+    @ApplicationScoped
+    static class Archive implements ConsoleModule {
+        public String id() { return "archive"; }
+        public String label() { return "Archive"; }
+        public String path() { return "/archive"; }
+        public String role() { return Roles.VIEWER; }
+    }
+
+    @ApplicationScoped
+    static class Saved implements ModuleSwitches {
+        public Optional<Boolean> enabled(String id) {
+            return id.equals("archive") ? Optional.of(false) : Optional.empty();
+        }
     }
 }

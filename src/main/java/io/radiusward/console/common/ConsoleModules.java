@@ -38,17 +38,14 @@ public class ConsoleModules {
     private final List<ConsoleModule> disabled = new ArrayList<>();
     private final SecurityIdentity identity;
 
-    ConsoleModules(@All List<ConsoleModule> modules, Config config, SecurityIdentity identity) {
-        this(modules, config, identity, (ModuleSwitches) null);
-    }
-
     /** With {@code switches} (the console's Settings) asked first for each switchable module, once, at start. */
     @Inject
     ConsoleModules(@All List<ConsoleModule> modules, Config config, SecurityIdentity identity,
             jakarta.enterprise.inject.Instance<ModuleSwitches> switches) {
-        this(modules, config, identity, switches != null && switches.isResolvable() ? switches.get() : null);
+        this(modules, config, identity, switches.isResolvable() ? switches.get() : null);
     }
 
+    /** Without {@code switches} (null) the configuration alone decides. */
     ConsoleModules(List<ConsoleModule> modules, Config config, SecurityIdentity identity, ModuleSwitches switches) {
         this.identity = identity;
         Map<String, ConsoleModule> byId = new HashMap<>();

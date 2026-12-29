@@ -238,7 +238,6 @@ label.inline { white-space: nowrap; }
 .connections td:last-child { width: 34%; }
 /* Virtual servers */
 .vs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-.vs-rate { margin-left: 10px; }
 .vs-readonly { margin-left: 12px; font-size: 13px; }
 .vs-snippets { margin-top: 12px; }
 .vs-snippets summary { cursor: pointer; color: var(--accent); }
@@ -278,7 +277,6 @@ label.inline { white-space: nowrap; }
 .vs-form label.inline { justify-content: flex-start; align-items: center; gap: 8px; }
 .vs-form input:disabled:not([type="checkbox"]) { opacity: .55; }
 .vs-row-actions { white-space: nowrap; text-align: right; }
-.vs-section-title { font-size: 14px; font-weight: 600; margin: 4px 0 0; }
 .vs-form-page { display: grid; gap: 16px; max-width: 820px; }
 .vs-form-page > .card .vs-form { max-width: none; }
 /* Add NAS client: the form and, beside it, what to paste on the device */
@@ -300,10 +298,6 @@ fieldset.vs-indent:disabled { opacity: .55; }
 .vs-summary p, .vs-summary ul { margin: 6px 0 0; }
 .vs-summary ul { padding-left: 20px; }
 .vs-under-tabs { margin: -8px 0 12px; }
-/* a virtual server's tabs stay on one line; the request count beside them wraps instead */
-.vs-tabs-head .seg { flex: none; flex-wrap: nowrap; white-space: nowrap; }
-.vs-tabs-head .vs-rate { flex: 1 1 120px; min-width: 0; }
-.vs-tabs-head .spacer { display: none; }
 /* a transport the servers don't run: its note on a line of its own under the name, inside the first column */
 .vs-transports label.inline { white-space: normal; flex-wrap: wrap; row-gap: 0; }
 .vs-transports .vs-off { flex-basis: 100%; padding-left: 21px; font-size: 12px; font-weight: 400; color: var(--muted); }
@@ -450,36 +444,29 @@ label.switch-label { display: inline-flex; align-items: center; gap: 8px; margin
 .u-pad-x16-b12 { padding: 0 16px 12px; }
 .u-bt { border-top: 1px solid var(--border); }
 .u-bb-0 { border-bottom: 0; }
-.u-overflow-visible { overflow: visible; }
 .u-w-3em { width: 3em; }
 .u-w-5em { width: 5em; }
 .u-w-7em { max-width: 7em; }
 .u-w-8em { max-width: 8em; }
 .u-w-12em { max-width: 12em; }
-.u-fw-400 { font-weight: 400; }
 .u-fw-550 { font-weight: 550; }
 .u-fs-12 { font-size: 12px; }
 .u-fs-14 { font-size: 14px; }
-.u-kpi-text { font-size: 18px; margin-top: 8px; }
 .u-panel-label { font-size: 12px; font-weight: 600; margin: 0 0 8px; color: var(--muted); }
 .u-preview { margin: 6px 0 0; padding: 8px; background: var(--surface-2); border-radius: 6px; font-size: 12px;
   line-height: 1.5; }
 .u-cell { padding: 5px 8px; }
 .u-cell-wrap { white-space: normal; word-break: break-all; }
-.sessions-summary { margin-bottom: 16px; }
 .sessions-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px;
   padding: 4px 16px 12px; }
 .sessions-summary-grid h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
 .sessions-summary-grid td { padding: 4px 0; border-bottom: 1px solid var(--border); }
 .sessions-summary-grid tr:last-child td { border-bottom: 0; }
-.sessions-summary { min-width: 0; overflow: hidden; }
 .sessions-summary-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .sessions-summary-grid td:first-child { overflow-wrap: anywhere; }
-.sessions-summary header .muted + .spacer { margin-left: 8px; }
-/* Active sessions: below 1,100 px the MAC folds under the user, so the table keeps its Traffic column in view */
+/* below 1,100 px what a hidden column said folds under the user */
 .user-mac { display: none; }
 @media (max-width: 1100px) {
-  .col-mac { display: none; }
   .user-mac { display: block; }
 }
 /* attribute values wrap where they must, not in the middle of every word */
@@ -545,9 +532,6 @@ tbody.totals td { background: var(--surface-2); border-bottom: 2px solid var(--b
 .strip-bars .bar-bad { fill: var(--bad); }
 .strip-bars .bar-hit { fill: transparent; }
 .strip-bars a:hover .bar-ok { fill: var(--muted); }
-.strip-axis { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-top: 4px; }
-.trace-fold > summary { list-style: none; display: inline-flex; }
-.trace-fold > summary::-webkit-details-marker { display: none; }
 /* The session and login lists: names, places and reasons wrap (an SSID such as Conference-5G-Building-North included)
    rather than widen the table past its card; times, numbers and what is marked u-nowrap (a MAC, a start) stay on a line */
 table.list-wraps td { white-space: normal; overflow-wrap: anywhere; }
