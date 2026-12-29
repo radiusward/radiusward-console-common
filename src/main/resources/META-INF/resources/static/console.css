@@ -336,7 +336,7 @@ fieldset.vs-indent:disabled { opacity: .55; }
 .vs-login-result.bad { border-color: var(--bad, #c4342d); }
 .vs-login-result.warn { border-color: var(--warn, #a86400); }
 
-/* NAS clients page (the mockup's nas.html): counters, a list with one entry beside it */
+/* NAS clients page: counters, a list with one entry beside it */
 .grid { display: grid; gap: 16px; }
 .cols-4 { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 1100px) { .cols-4 { grid-template-columns: repeat(2, 1fr); } }
@@ -408,7 +408,7 @@ details.inline-more { display: inline; }
 details.inline-more > summary { display: inline; cursor: pointer; text-decoration: underline dotted; }
 details.inline-more[open] > summary { display: none; }
 
-/* an on/off setting drawn as a switch (the mockups' settings): a real checkbox, so the form posts it as before and it
+/* an on/off setting drawn as a switch: a real checkbox, so the form posts it as before and it
    works without scripts; role="switch" tells screen readers it is on or off */
 input[type="checkbox"].switch { appearance: none; -webkit-appearance: none; margin: 0; border: 0; cursor: pointer;
   width: 36px; height: 20px; border-radius: 10px; background: var(--border); position: relative; vertical-align: middle;
